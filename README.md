@@ -8,8 +8,7 @@ ThrottleStop automatically is switched off by Windows exactly when the laptop ru
 
 ## Symptoms
 
-- On battery the CPU stays at about 400 MHz, even at idle, so it is not thermal throttling; on AC it
-  reaches its full turbo.
+- On battery the CPU stays at about 400 MHz, even at idle, so it is not thermal throttling.
 - Windows power settings make no difference, and neither do the BIOS settings for battery
   performance.
 - Plugging in AC restores full speed immediately.

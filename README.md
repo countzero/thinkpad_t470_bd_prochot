@@ -52,9 +52,11 @@ on battery with the lock active, and about 3000 MHz on AC under load.
 
 ```powershell
 $max = (Get-CimInstance Win32_Processor).MaxClockSpeed
+$class = 'Win32_PerfFormattedData_Counters_ProcessorInformation'
 1..10 | ForEach-Object {
-    $p = Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'"
-    '{0:HH:mm:ss}  {1,4} MHz' -f (Get-Date), [int]($max * $p.PercentProcessorPerformance / 100)
+    $p = Get-CimInstance $class -Filter "Name='_Total'"
+    $mhz = [int]($max * $p.PercentProcessorPerformance / 100)
+    '{0:HH:mm:ss}  {1,4} MHz' -f (Get-Date), $mhz
     Start-Sleep 2
 }
 ```
@@ -112,7 +114,7 @@ Start-ScheduledTask ThrottleStop
 ```xml
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Starts ThrottleStop at startup and after every wake from sleep, so BD PROCHOT stays disabled on battery.</Description>
+    <Description>Runs ThrottleStop at startup and after sleep.</Description>
   </RegistrationInfo>
   <Triggers>
     <BootTrigger>
@@ -122,7 +124,11 @@ Start-ScheduledTask ThrottleStop
     <EventTrigger>
       <Enabled>true</Enabled>
       <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
-      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;&lt;Select Path="System"&gt;*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
+      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;
+        &lt;Select Path="System"&gt;*[System[
+          Provider[@Name='Microsoft-Windows-Power-Troubleshooter']
+          and EventID=1]]&lt;/Select&gt;
+      &lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
     </EventTrigger>
   </Triggers>
   <Principals>
